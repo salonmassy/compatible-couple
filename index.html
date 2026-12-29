@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compatibilité zodiacale</title>
+<meta name="claude:search" content="Calculateur de compatibilité astrologique entre deux personnes à partir de leurs dates de naissance. Affiche un pourcentage global, sept attitudes à surveiller avec des conseils et une roue du zodiaque.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0f8;--card:#fff;--ink:#1d2147;--mut:#585d7d;--line:#cfd3e6;--a:#c2385a;--b:#0f7c80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14162e;--card:#1f2244;--ink:#eef0ff;--mut:#adb1d4;--line:#3b3f6b;--a:#ff7d9a;--b:#4fd0d0}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14162e;--card:#1f2244;--ink:#eef0ff;--mut:#adb1d4;--line:#3b3f6b;--a:#ff7d9a;--b:#4fd0d0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.25rem}h1{font-size:2rem;line-height:1.05;margin:.5rem 0 1rem}h2{font-size:1.2rem;margin:1.8rem 0 .6rem}
+fieldset{border:0;border-left:5px solid var(--a);margin:0 0 1rem;padding:0 0 0 .8rem}fieldset+fieldset{border-color:var(--b)}legend{font-weight:600}
+input{font:inherit;width:100%;margin-top:.4rem;padding:.6rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+svg{display:block;width:100%;max-width:19rem;margin:1rem auto}
+#score{text-align:center;font-size:4.5rem;font-weight:800;line-height:1}p{margin:.5rem 0}.m{color:var(--mut);font-size:.9rem}.c{text-align:center}
+details{border-bottom:1px solid var(--line);padding:.7rem 0}summary{cursor:pointer;font-weight:600}summary b{float:right}
+.bar{height:8px;background:var(--line);border-radius:4px;margin-top:.4rem}.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--b))}
+nav{display:flex;gap:4px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:.5rem 0;z-index:2}button{font:inherit;font-size:.9rem;min-height:44px;padding:.4rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}nav button{flex:1}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#1d2147"><meta name="apple-mobile-web-app-title" content="Zodiaque">
+</head><body><main>
+<h1>Compatibilité entre deux signes</h1>
+<fieldset><legend>Première personne</legend><input id="n0" aria-label="Prénom 1" placeholder="Prénom"><input id="d0" type="date" aria-label="Date de naissance 1"></fieldset>
+<fieldset><legend>Deuxième personne</legend><input id="n1" aria-label="Prénom 2" placeholder="Prénom"><input id="d1" type="date" aria-label="Date de naissance 2"></fieldset>
+<p><button id="swap" type="button">Inverser</button> <button id="clear" type="button">Effacer</button></p>
+<div id="out" aria-live="polite"><p class="m">Indiquez les deux dates de naissance pour voir le résultat.</p></div>
+<p class="m">Jeu astrologique sans valeur scientifique. Dates, éléments, décans et traits : <a href="https://www.calendrier.best/signes-du-zodiaque.html" style="color:inherit">Calendrier.best</a>. Les modes, les aspects et les notes en % sont un barème ajouté pour cette application. Près d’un changement de signe, la date exacte peut varier selon l’année et l’heure.</p>
+</main><script>
+// nom, symbole, mois et jour de début, qualités, points faibles par attitude
+const S=[
+["Bélier","♈",3,21,"audace et initiative",{com:2,ego:1,pat:2}],
+["Taureau","♉",4,21,"stabilité et travail",{jal:2,ada:2}],
+["Gémeaux","♊",5,21,"communication et curiosité",{pat:1,eng:2}],
+["Cancer","♋",6,22,"générosité et sens de la famille",{emo:2,jal:1}],
+["Lion","♌",7,23,"chaleur et générosité",{ego:2,ada:1}],
+["Vierge","♍",8,23,"logique et serviabilité",{ada:2,com:1}],
+["Balance","♎",9,23,"équilibre et douceur",{eng:2,emo:1}],
+["Scorpion","♏",10,23,"passion et lucidité",{jal:2,com:1,emo:1}],
+["Sagittaire","♐",11,23,"optimisme et enthousiasme",{pat:2,eng:1}],
+["Capricorne","♑",12,22,"patience et ténacité",{jal:1,emo:1,ego:1}],
+["Verseau","♒",1,21,"coopération et adaptation",{eng:2,emo:1}],
+["Poissons","♓",2,19,"sensibilité et intuition",{emo:2,eng:1}]];
+const EL=["Feu","Terre","Air","Eau"],MO=["cardinal","fixe","mutable"];
+// clé, titre, à surveiller, conseil
+const T=[
+["com","Communication","les mots trop directs ou les critiques","Parlez d’un fait précis et de votre ressenti, sans juger la personne."],
+["emo","Sensibilité","les vexations, l’anxiété ou la distance","Demandez ce que l’autre ressent avant de proposer une solution."],
+["jal","Confiance et jalousie","la possessivité et la méfiance","Fixez ensemble des limites claires et tenez vos engagements."],
+["ego","Ego et autorité","la fierté et le besoin d’avoir le dernier mot","Répartissez les domaines où chacun décide."],
+["ada","Souplesse","l’entêtement et le refus de changer","Essayez la méthode de l’autre une fois avant de trancher."],
+["pat","Rythme et patience","l’impulsivité et la nervosité","Prenez une nuit avant toute décision importante."],
+["eng","Engagement","l’indécision, la dispersion ou le besoin de liberté","Prévoyez du temps à deux et du temps à soi."]];
+// pierres par signe (ordre des signes) : nom, utilité attribuée par la tradition
+const PS=[
+[["Cornaline","canaliser l’énergie et oser"],["Jaspe rouge","gagner en endurance et en ancrage"]],
+[["Quartz rose","adoucir les relations"],["Aventurine","s’ouvrir au changement avec calme"]],
+[["Agate","se concentrer et moins se disperser"],["Citrine","s’exprimer avec optimisme"]],
+[["Pierre de lune","apaiser les émotions"],["Sélénite","retrouver la sérénité"]],
+[["Œil de tigre","prendre confiance sans s’imposer"],["Ambre","rayonner avec chaleur"]],
+[["Amazonite","relâcher le perfectionnisme"],["Jaspe vert","apaiser les tensions"]],
+[["Lapis-lazuli","dire ce que l’on pense"],["Jade","favoriser l’équilibre et la décision"]],
+[["Obsidienne","se libérer des rancœurs"],["Malachite","accompagner les transformations"]],
+[["Turquoise","communiquer avec sagesse"],["Sodalite","réfléchir avant d’agir"]],
+[["Grenat","soutenir la persévérance et l’engagement"],["Onyx","renforcer la maîtrise de soi"]],
+[["Améthyste","calmer l’esprit"],["Aigue-marine","exprimer ses sentiments"]],
+[["Fluorite","clarifier les choix"],["Labradorite","se protéger des émotions des autres"]]];
+// pierre de couple selon l’attitude
+const PT={com:["Sodalite","favoriser un dialogue posé"],emo:["Pierre de lune","accueillir la sensibilité de l’autre"],jal:["Quartz rose","nourrir la confiance et la tendresse"],ego:["Aventurine","apaiser les rapports de force"],ada:["Amazonite","encourager le compromis"],pat:["Améthyste","tempérer l’impulsivité"],eng:["Grenat","soutenir la fidélité aux engagements"]};
+// base selon l’écart entre les signes (0 à 6)
+const BASE=[76,56,82,57,90,51,73];
+const ASP=["même signe","signes voisins","sextile, une entente facile","carré, une tension stimulante","trigone, une grande fluidité","quinconce, des ajustements fréquents","opposition, attirance et contraste"];
+function sign(v){const[,m,d]=v.split("-").map(Number),x=m*100+d;let k=9,best=0;S.forEach((s,i)=>{const t=s[2]*100+s[3];if(t<=x&&t>best){best=t;k=i}});
+const s=S[k],y=s[2]===12&&m===1?1:0;
+const start=Date.UTC(2000+y-(y?1:0),s[2]-1,s[3]),now=Date.UTC(2000,m-1,d);
+return{i:k,dec:Math.min(3,Math.floor((now-start)/864e5/10)+1)}}
+const esc=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+function wheel(a,b){const p=(i,r)=>{const t=(i*30-90)*Math.PI/180;return[150+r*Math.cos(t),150+r*Math.sin(t)]};
+let h='<svg viewBox="0 0 300 300" role="img" aria-label="Position des deux signes"><circle cx="150" cy="150" r="128" fill="none" stroke="var(--line)"/>';
+const A=p(a,100),B=p(b,a===b?80:100);h+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="var(--mut)" stroke-width="2"/><circle cx="${A[0]}" cy="${A[1]}" r="9" fill="var(--a)"/><circle cx="${B[0]}" cy="${B[1]}" r="9" fill="var(--b)"/>`;
+S.forEach((s,i)=>{const q=p(i,128);h+=`<circle cx="${q[0]}" cy="${q[1]}" r="17" fill="var(--card)" stroke="${i===a?'var(--a)':i===b?'var(--b)':'var(--line)'}" stroke-width="${i===a||i===b?3:1}"/><text x="${q[0]}" y="${q[1]+7}" text-anchor="middle" font-size="19" fill="var(--ink)">${s[1]}\uFE0E</text>`});return h+"</svg>"}
+// planète, couleur, jour associés par la tradition
+const EX=["Mars, rouge, mardi","Vénus, vert, vendredi","Mercure, jaune, mercredi","Lune, blanc argenté, lundi","Soleil, or, dimanche","Mercure, beige, mercredi","Vénus, rose, vendredi","Pluton, bordeaux, mardi","Jupiter, violet, jeudi","Saturne, brun, samedi","Uranus, bleu électrique, samedi","Neptune, turquoise, jeudi"];
+const IDEA=["Un défi sportif ou une sortie improvisée.","Un dîner préparé ensemble ou une balade en nature.","Une exposition, un débat ou un jeu à deux.","Une soirée calme ou un week-end au bord de l’eau."];
+let tab=0,copy="";
+function show(){out.querySelectorAll("section").forEach((s,i)=>s.hidden=i!==tab);out.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-pressed",i===tab))}
+function calc(a,b){
+const g=Math.min(Math.abs(a-b),12-Math.abs(a-b)),ea=a%4,eb=b%4;
+const elem=ea===eb?8:(ea+eb)%2===0?5:-5;
+const R=T.map(t=>{const x=S[a][5][t[0]]||0,y=S[b][5][t[0]]||0;
+let n=BASE[g]+elem+9-6*(x+y)-(x&&y?5:0);
+if(t[0]==="ada"&&a%3===1&&b%3===1)n-=10;
+if(t[0]==="ego"&&a%3===0&&b%3===0)n-=8;
+return{t,x,y,n:Math.max(15,Math.min(97,Math.round(n)))}}).sort((p,q)=>p.n-q.n);
+return{g,R,tot:Math.round(R.reduce((s,r)=>s+r.n,0)/R.length)}}
+function run(){const v=[d0.value,d1.value];try{localStorage.setItem("zodiaque",JSON.stringify([n0.value,d0.value,n1.value,d1.value]))}catch(e){}
+if(!v[0]||!v[1]){out.innerHTML='<p class="m">Indiquez les deux dates de naissance pour voir le résultat.</p>';return}
+const P=v.map(sign),[a,b]=P.map(p=>p.i),N=[n0.value.trim()||"Personne 1",n1.value.trim()||"Personne 2"].map(esc);
+const{g,R,tot}=calc(a,b);
+let h=wheel(a,b)+`<div id="score">${tot} %</div><p class="c">${tot>=75?"Belle entente":tot>=60?"Entente prometteuse":tot>=45?"Entente à construire":"Entente exigeante"} : ${ASP[g]}.</p><nav>${["Profils","Attitudes","Pierres","Conseils"].map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join("")}</nav><section>`;
+P.forEach((p,i)=>{const s=S[p.i];h+=`<p style="border-left:5px solid var(--${i?'b':'a'});padding-left:.8rem"><b>${N[i]} : ${s[0]}</b>, ${p.dec===1?"1er":p.dec+"e"} décan<br><span class="m">${EL[p.i%4]}, signe ${MO[p.i%3]}. Atouts : ${s[4]}.</span></p>`});
+h+='</section><section><h2>Attitudes à surveiller</h2><p class="m">De la plus délicate à la plus harmonieuse. Touchez une ligne pour le détail.</p>';
+R.forEach((r,i)=>{const who=r.x&&r.y?"vous deux":r.x?N[0]:r.y?N[1]:"";
+h+=`<details${i<2?" open":""}><summary>${r.t[1]}<b>${r.n} %</b><div class="bar"><i style="width:${r.n}%"></i></div></summary><p>${who?`À surveiller chez ${who} : ${r.t[2]}.`:"Aucun point faible marqué pour vos deux signes sur ce thème."}</p><p class="m">${r.t[3]}</p></details>`});
+h+='</section><section><h2>Pierres à porter</h2>';
+P.forEach((p,i)=>{h+=`<p style="border-left:5px solid var(--${i?'b':'a'});padding-left:.8rem"><b>${N[i]} (${S[p.i][0]})</b>${PS[p.i].map(q=>`<br>${q[0]} : ${q[1]}.`).join("")}</p>`});
+h+='<p><b>Pour vos deux points les plus délicats</b></p>';
+R.slice(0,2).forEach(r=>{const q=PT[r.t[0]];h+=`<p>${q[0]}, pour ${q[1]} (${r.t[1].toLowerCase()}).</p>`});
+h+='<p class="m">Usages issus de la lithothérapie, sans effet prouvé. Ces pierres ne remplacent ni un dialogue ni un avis médical.</p>';
+h+=`</section><section><h2>Vos points forts</h2><p>${R.slice(-2).reverse().map(r=>`${r.t[1]} (${r.n} %)`).join(", ")}.</p><h2>Idées à partager</h2>`+[...new Set([a%4,b%4])].map(e=>`<p>${IDEA[e]}</p>`).join("")+'<h2>Repères de chaque signe</h2>';
+[a,b].forEach((k,i)=>{const top=S.map((s,j)=>[s[0],calc(k,j).tot]).sort((x,y)=>y[1]-x[1]).slice(0,3);h+=`<p><b>${N[i]}</b><br>Planète, couleur, jour : ${EX[k]}.<br>Meilleurs accords : ${top.map(t=>`${t[0]} ${t[1]} %`).join(", ")}.</p>`});
+h+='<h2>Comment la note est calculée</h2><p class="m">Moyenne des sept attitudes. Chacune part de l’écart entre les signes, ajusté selon les éléments, les modes et les points faibles de chaque signe. Pour aller plus loin, l’astrologie étudie aussi l’ascendant et le signe lunaire, non pris en compte ici.</p></section><p><button type="button" id="cp">Copier le résultat</button></p><div id="msg"></div>';
+copy=`${n0.value.trim()||"Personne 1"} (${S[a][0]}) et ${n1.value.trim()||"Personne 2"} (${S[b][0]}) : ${tot} %\n`+R.map(r=>`${r.t[1]} : ${r.n} %`).join("\n");
+out.innerHTML=h;show()}
+out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;if(t.dataset.i){tab=+t.dataset.i;show();return}
+if(t.id==="cp"){try{await navigator.clipboard.writeText(copy);msg.textContent="Résultat copié."}catch(x){msg.innerHTML='<p>Copie bloquée : sélectionnez le texte ci-dessous.</p><textarea rows="9" style="width:100%" readonly></textarea>';msg.querySelector("textarea").value=copy}}});
+swap.onclick=()=>{[n0.value,n1.value]=[n1.value,n0.value];[d0.value,d1.value]=[d1.value,d0.value];run()};
+clear.onclick=()=>{[n0,d0,n1,d1].forEach(e=>e.value="");tab=0;run()};
+try{const s=JSON.parse(localStorage.getItem("zodiaque"));if(s){[n0.value,d0.value,n1.value,d1.value]=s;setTimeout(run)}}catch(e){}
+[n0,n1,d0,d1].forEach(e=>e.addEventListener("input",run));
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+</body></html>
