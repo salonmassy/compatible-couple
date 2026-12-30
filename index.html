@@ -17,9 +17,17 @@ svg{display:block;width:100%;max-width:19rem;margin:1rem auto}
 details{border-bottom:1px solid var(--line);padding:.7rem 0}summary{cursor:pointer;font-weight:600}summary b{float:right}
 .bar{height:8px;background:var(--line);border-radius:4px;margin-top:.4rem}.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--b))}
 nav{display:flex;gap:4px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:.5rem 0;z-index:2}button{font:inherit;font-size:.9rem;min-height:44px;padding:.4rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}nav button{flex:1}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+header{background:radial-gradient(circle at 80% 0,#6b4fa8,#1d2147 70%);color:#fff;border-radius:20px;padding:1rem 1.2rem;text-align:center;margin-bottom:1.2rem}header h1{margin:.3rem 0;font-size:1.8rem}header div{font-size:2.2rem;letter-spacing:.3rem}
+fieldset,fieldset+fieldset{border:0;background:var(--card);border-radius:16px;padding:.8rem;box-shadow:0 3px 12px #0002;border-top:5px solid var(--a)}fieldset+fieldset{border-top-color:var(--b)}legend{float:left;width:100%}input{background:var(--bg);min-height:48px;border-radius:10px}
+.ring{width:11rem;height:11rem;margin:.5rem auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 60%,#0000 61%),conic-gradient(var(--a),var(--b) calc(var(--p)*1%),var(--line) 0)}.ring b{font-size:2.6rem}
+.duo{display:flex;gap:.8rem;margin:1rem 0}.duo div{flex:1;text-align:center;border-radius:18px;padding:.8rem .3rem;color:#fff;font-weight:600;overflow-wrap:anywhere}.duo span{display:block;font-size:3rem}
+.e0{background:linear-gradient(145deg,#a62f3c,#8a4b12)}.e1{background:linear-gradient(145deg,#2f6b3f,#5c5324)}.e2{background:linear-gradient(145deg,#3f4fa8,#6b4fa8)}.e3{background:linear-gradient(145deg,#0f6670,#1f4e8c)}
+nav{overflow-x:auto}nav button{border-radius:12px;font-size:.75rem;padding:.3rem;min-width:3.8rem}nav button span{display:block;font-size:1.4rem}
+details{background:var(--card);border:0;border-radius:14px;padding:.8rem;margin:.6rem 0}
+.gem{display:inline-block;width:.9rem;height:.9rem;transform:rotate(45deg);margin-right:.6rem;background:linear-gradient(135deg,#fff,var(--g) 55%)}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#1d2147"><meta name="apple-mobile-web-app-title" content="Zodiaque">
 </head><body><main>
-<h1>Compatibilité entre deux signes</h1>
+<header><div aria-hidden="true">✨🌙✨</div><h1>Compatibilité entre deux signes</h1><p>Amour, amitié et travail</p></header>
 <fieldset><legend>Première personne</legend><input id="n0" aria-label="Prénom 1" placeholder="Prénom"><input id="d0" type="date" aria-label="Date de naissance 1"></fieldset>
 <fieldset><legend>Deuxième personne</legend><input id="n1" aria-label="Prénom 2" placeholder="Prénom"><input id="d1" type="date" aria-label="Date de naissance 2"></fieldset>
 <p><button id="swap" type="button">Inverser</button> <button id="clear" type="button">Effacer</button></p>
@@ -82,6 +90,30 @@ S.forEach((s,i)=>{const q=p(i,128);h+=`<circle cx="${q[0]}" cy="${q[1]}" r="17" 
 const EX=["Mars, rouge, mardi","Vénus, vert, vendredi","Mercure, jaune, mercredi","Lune, blanc argenté, lundi","Soleil, or, dimanche","Mercure, beige, mercredi","Vénus, rose, vendredi","Pluton, bordeaux, mardi","Jupiter, violet, jeudi","Saturne, brun, samedi","Uranus, bleu électrique, samedi","Neptune, turquoise, jeudi"];
 const IDEA=["Un défi sportif ou une sortie improvisée.","Un dîner préparé ensemble ou une balade en nature.","Une exposition, un débat ou un jeu à deux.","Une soirée calme ou un week-end au bord de l’eau."];
 let tab=0,copy="";
+// par attitude : comportements à repérer, à faire, à éviter, phrase utile
+const DT={
+com:["couper la parole, ironiser, critiquer ou se taire longtemps","reformuler ce que l’on a compris avant de répondre","les « toujours » et les « jamais »","Quand cela arrive, je me sens… et j’aimerais…"],
+emo:["se vexer, ruminer, se replier ou dramatiser","écouter sans corriger et rassurer clairement","minimiser ce que l’autre ressent","De quoi as-tu besoin : une écoute ou une solution ?"],
+jal:["questions répétées, surveillance, reproches sur les sorties","dire ses inquiétudes et respecter la vie privée de chacun","fouiller le téléphone ou provoquer la jalousie","J’ai un doute et je préfère t’en parler."],
+ego:["vouloir avoir raison, décider seul, refuser de s’excuser","reconnaître sa part et valoriser celle de l’autre","rabaisser, surtout devant des tiers","Sur ce point, tu avais raison."],
+ada:["refuser toute autre méthode, insister sur les détails","tester une idée pendant une semaine puis faire le point","imposer un changement à la dernière minute","Essayons à ta façon, puis on en reparle."],
+pat:["réponses à chaud, agacement, décisions précipitées","convenir d’une pause avant de reprendre la discussion","presser l’autre de répondre tout de suite","Je fais une pause et je reviens dans vingt minutes."],
+eng:["reporter les choix, annuler, garder ses distances","fixer un projet commun avec une échéance réaliste","les ultimatums","Qu’est-ce que tu te sens prêt à promettre aujourd’hui ?"]};
+// par signe : en amour, en cas de conflit, comment lui parler
+const SG=[["spontané et direct","s’emporte vite puis passe à autre chose","allez droit au but, sans le défier"],["fidèle et rassurant","se bute si on le presse","laissez du temps et soyez concret"],["joueur et bavard","esquive par l’humour","variez les échanges et demandez une réponse claire"],["tendre et protecteur","se ferme quand il est blessé","commencez par le rassurer"],["généreux et démonstratif","défend sa fierté","reconnaissez ses efforts avant la critique"],["attentionné et discret","analyse et critique","apportez des faits précis"],["doux et conciliant","évite l’affrontement","demandez son avis et laissez-le choisir"],["intense et entier","garde la rancœur","soyez franc, sans sous-entendus"],["enjoué et libre","tranche un peu vite","restez positif et ne l’enfermez pas"],["réservé et constant","devient froid","proposez une solution réaliste"],["original et amical","prend de la distance","débattez des idées, respectez son espace"],["rêveur et dévoué","fuit ou culpabilise","parlez avec douceur et précision"]];
+// travail : signes d’alerte, action à mettre en place (ordre des six critères)
+const WD=[["messages mal compris, informations oubliées","un point de quinze minutes chaque semaine et un compte rendu court"],["débats sans fin ou choix imposés","noter les options, désigner qui tranche et dater la décision"],["doublons, retards, méthodes qui s’opposent","une liste de tâches avec responsable et échéance"],["rivalité, consignes contradictoires","écrire le périmètre de chacun et le revoir chaque mois"],["irritabilité, silence, erreurs inhabituelles","signaler tôt la surcharge et redistribuer les priorités"],["rétention d’information, mérite contesté","partager les documents et citer les contributions"]];
+const PIC=["🐏","🐂","👯","🦀","🦁","🌾","⚖️","🦂","🏹","🐐","🏺","🐟"];
+const IC={com:"💬",emo:"💗",jal:"🔐",ego:"👑",ada:"🤸",pat:"⏳",eng:"💍"};
+const GEM=[["#d9541e","#a8281e"],["#e88aa8","#3f9d6b"],["#8a7a9e","#e0a81c"],["#9fb4d8","#b9c4d0"],["#a8741c","#d98a0b"],["#2fb3a3","#4f7f3a"],["#2743a6","#4fa877"],["#222233","#127a52"],["#1fa8b8","#33509e"],["#8c1c2f","#2b2b2b"],["#7d4fb0","#59b6c9"],["#6f7fd0","#4b6b8a"]];
+const ROLE=["lance les projets","consolide et mène à terme","ajuste et fait le lien"];
+// titre, icône, attitudes prises en compte, conseil au travail
+const WK=[["Communication d’équipe","📣",["com","emo"],"Confirmez par écrit qui fait quoi."],
+["Prise de décision","🧭",["pat","eng"],"Fixez une date limite et les critères de choix."],
+["Organisation et méthode","🗂️",["ada","eng"],"Choisissez un seul outil de suivi partagé."],
+["Leadership","👑",["ego","ada"],"Attribuez un responsable à chaque dossier."],
+["Gestion du stress","🧘",["emo","pat"],"Faites un point court et régulier sur la charge."],
+["Confiance et loyauté","🤝",["jal","com"],"Partagez l’information et reconnaissez les mérites."]];
 function show(){out.querySelectorAll("section").forEach((s,i)=>s.hidden=i!==tab);out.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-pressed",i===tab))}
 function calc(a,b){
 const g=Math.min(Math.abs(a-b),12-Math.abs(a-b)),ea=a%4,eb=b%4;
@@ -96,20 +128,23 @@ function run(){const v=[d0.value,d1.value];try{localStorage.setItem("zodiaque",J
 if(!v[0]||!v[1]){out.innerHTML='<p class="m">Indiquez les deux dates de naissance pour voir le résultat.</p>';return}
 const P=v.map(sign),[a,b]=P.map(p=>p.i),N=[n0.value.trim()||"Personne 1",n1.value.trim()||"Personne 2"].map(esc);
 const{g,R,tot}=calc(a,b);
-let h=wheel(a,b)+`<div id="score">${tot} %</div><p class="c">${tot>=75?"Belle entente":tot>=60?"Entente prometteuse":tot>=45?"Entente à construire":"Entente exigeante"} : ${ASP[g]}.</p><nav>${["Profils","Attitudes","Pierres","Conseils"].map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join("")}</nav><section>`;
-P.forEach((p,i)=>{const s=S[p.i];h+=`<p style="border-left:5px solid var(--${i?'b':'a'});padding-left:.8rem"><b>${N[i]} : ${s[0]}</b>, ${p.dec===1?"1er":p.dec+"e"} décan<br><span class="m">${EL[p.i%4]}, signe ${MO[p.i%3]}. Atouts : ${s[4]}.</span></p>`});
+let h=wheel(a,b)+`<div class="ring" style="--p:${tot}"><b>${tot} %</b></div><p class="c">${tot>=75?"Belle entente":tot>=60?"Entente prometteuse":tot>=45?"Entente à construire":"Entente exigeante"} : ${ASP[g]}.</p><div class="duo">${P.map((p,i)=>`<div class="e${p.i%4}"><span>${PIC[p.i]}</span>${N[i]}<br>${S[p.i][1]}\uFE0E ${S[p.i][0]}</div>`).join("")}</div><nav>${["👤 Profils","💞 Couple","💼 Travail","💎 Pierres","💡 Conseils"].map((t,i)=>`<button type="button" data-i="${i}"><span>${t.split(" ")[0]}</span>${t.split(" ")[1]}</button>`).join("")}</nav><section>`;
+P.forEach((p,i)=>{const s=S[p.i];h+=`<p style="border-left:5px solid var(--${i?'b':'a'});padding-left:.8rem"><b>${N[i]} : ${s[0]}</b>, ${p.dec===1?"1er":p.dec+"e"} décan<br><span class="m">${EL[p.i%4]}, signe ${MO[p.i%3]}. Atouts : ${s[4]}.</span><br>💞 En amour : ${SG[p.i][0]}.<br>⚡ En conflit : ${SG[p.i][1]}.<br>🗣️ Pour lui parler : ${SG[p.i][2]}.</p>`});
 h+='</section><section><h2>Attitudes à surveiller</h2><p class="m">De la plus délicate à la plus harmonieuse. Touchez une ligne pour le détail.</p>';
 R.forEach((r,i)=>{const who=r.x&&r.y?"vous deux":r.x?N[0]:r.y?N[1]:"";
-h+=`<details${i<2?" open":""}><summary>${r.t[1]}<b>${r.n} %</b><div class="bar"><i style="width:${r.n}%"></i></div></summary><p>${who?`À surveiller chez ${who} : ${r.t[2]}.`:"Aucun point faible marqué pour vos deux signes sur ce thème."}</p><p class="m">${r.t[3]}</p></details>`});
+h+=`<details${i<2?" open":""}><summary>${IC[r.t[0]]} ${r.t[1]}<b>${r.n} %</b><div class="bar"><i style="width:${r.n}%"></i></div></summary><p>${who?`À surveiller chez ${who} : ${r.t[2]}.`:"Aucun point faible marqué pour vos deux signes sur ce thème."}</p><p><b>👀 Comportements à repérer :</b> ${DT[r.t[0]][0]}.</p><p><b>✅ À faire :</b> ${DT[r.t[0]][1]}. ${r.t[3]}</p><p><b>⛔ À éviter :</b> ${DT[r.t[0]][2]}.</p><p><b>🗣️ Phrase utile :</b> « ${DT[r.t[0]][3]} »</p></details>`});
+const W=WK.map(w=>{const n=w[2].reduce((s,k)=>s+R.find(r=>r.t[0]===k).n,0)/2+(a%3===b%3?-3:4);return{w,n:Math.max(15,Math.min(97,Math.round(n)))}});
+const wt=Math.round(W.reduce((s,x)=>s+x.n,0)/W.length);
+h+=`</section><section><h2>Relation professionnelle</h2><div class="ring" style="--p:${wt}"><b>${wt} %</b></div>`+[a,b].map((k,i)=>`<p>${PIC[k]} <b>${N[i]}</b> ${ROLE[k%3]}. Apport : ${S[k][4]}.</p>`).join("")+W.map(x=>`<details><summary>${x.w[1]} ${x.w[0]}<b>${x.n} %</b><div class="bar"><i style="width:${x.n}%"></i></div></summary><p><b>👀 Signes d’alerte :</b> ${WD[WK.indexOf(x.w)][0]}.</p><p><b>✅ Conseil :</b> ${x.w[3]}</p><p><b>🛠️ À mettre en place :</b> ${WD[WK.indexOf(x.w)][1]}.</p></details>`).join("")+'<p class="m">Jeu astrologique : ne l’utilisez pas pour recruter, évaluer ou écarter quelqu’un.</p>';
 h+='</section><section><h2>Pierres à porter</h2>';
-P.forEach((p,i)=>{h+=`<p style="border-left:5px solid var(--${i?'b':'a'});padding-left:.8rem"><b>${N[i]} (${S[p.i][0]})</b>${PS[p.i].map(q=>`<br>${q[0]} : ${q[1]}.`).join("")}</p>`});
+P.forEach((p,i)=>{h+=`<p style="border-left:5px solid var(--${i?'b':'a'});padding-left:.8rem"><b>${N[i]} (${S[p.i][0]})</b>${PS[p.i].map((q,j)=>`<br><i class="gem" style="--g:${GEM[p.i][j]}"></i>${q[0]} : ${q[1]}.`).join("")}</p>`});
 h+='<p><b>Pour vos deux points les plus délicats</b></p>';
 R.slice(0,2).forEach(r=>{const q=PT[r.t[0]];h+=`<p>${q[0]}, pour ${q[1]} (${r.t[1].toLowerCase()}).</p>`});
 h+='<p class="m">Usages issus de la lithothérapie, sans effet prouvé. Ces pierres ne remplacent ni un dialogue ni un avis médical.</p>';
 h+=`</section><section><h2>Vos points forts</h2><p>${R.slice(-2).reverse().map(r=>`${r.t[1]} (${r.n} %)`).join(", ")}.</p><h2>Idées à partager</h2>`+[...new Set([a%4,b%4])].map(e=>`<p>${IDEA[e]}</p>`).join("")+'<h2>Repères de chaque signe</h2>';
 [a,b].forEach((k,i)=>{const top=S.map((s,j)=>[s[0],calc(k,j).tot]).sort((x,y)=>y[1]-x[1]).slice(0,3);h+=`<p><b>${N[i]}</b><br>Planète, couleur, jour : ${EX[k]}.<br>Meilleurs accords : ${top.map(t=>`${t[0]} ${t[1]} %`).join(", ")}.</p>`});
 h+='<h2>Comment la note est calculée</h2><p class="m">Moyenne des sept attitudes. Chacune part de l’écart entre les signes, ajusté selon les éléments, les modes et les points faibles de chaque signe. Pour aller plus loin, l’astrologie étudie aussi l’ascendant et le signe lunaire, non pris en compte ici.</p></section><p><button type="button" id="cp">Copier le résultat</button></p><div id="msg"></div>';
-copy=`${n0.value.trim()||"Personne 1"} (${S[a][0]}) et ${n1.value.trim()||"Personne 2"} (${S[b][0]}) : ${tot} %\n`+R.map(r=>`${r.t[1]} : ${r.n} %`).join("\n");
+copy=`Travail : ${wt} %\n`+`${n0.value.trim()||"Personne 1"} (${S[a][0]}) et ${n1.value.trim()||"Personne 2"} (${S[b][0]}) : ${tot} %\n`+R.map(r=>`${r.t[1]} : ${r.n} %`).join("\n");
 out.innerHTML=h;show()}
 out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;if(t.dataset.i){tab=+t.dataset.i;show();return}
 if(t.id==="cp"){try{await navigator.clipboard.writeText(copy);msg.textContent="Résultat copié."}catch(x){msg.innerHTML='<p>Copie bloquée : sélectionnez le texte ci-dessous.</p><textarea rows="9" style="width:100%" readonly></textarea>';msg.querySelector("textarea").value=copy}}});
