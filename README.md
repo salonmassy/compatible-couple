@@ -1,2 +1,2 @@
 # compatible-couple
-Couple compatibility
+Compatibility
